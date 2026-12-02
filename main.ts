@@ -6,7 +6,7 @@
 // each round trip pays only ~15 bps, and only sells a tranche once the price
 // has moved a full grid step above its cost. It buys dips below a moving
 // reference, sells rips above the position's average cost, cuts any tranche
-// that falls 0.75% under its buy price, and paces itself so it clears the
+// that falls 0.9% under its buy price, and paces itself so it clears the
 // 20-trade guardrail inside any 4-hour window: when it falls behind the
 // trade pace it tightens the grid, and in the last 50 bars it trades any
 // crossing to make the count. All decisions use only bars the bot has
@@ -30,7 +30,7 @@ const MAX_UNITS = 8;
 /** Base grid step: 20 bps. */
 const G_BASE = 0.002;
 /** A tranche is cut when the price falls this far under its buy price. */
-const UNIT_STOP = 0.0075;
+const UNIT_STOP = 0.009;
 /** Trade pace: this many filled trades per 240 bars. */
 const PACER_TARGET = 26;
 /** Endgame: after this many bars, if fewer than 20 trades are filled, trade any crossing. */
@@ -191,7 +191,7 @@ await runBars({
       return valueQuote(q, closeRaw) >= UNIT_QUOTE;
     };
 
-    // 3) Cut the worst tranche when it falls 0.75% under its buy price.
+    // 3) Cut the worst tranche when it falls 0.9% under its buy price.
     if (lots.length > 0 && worst !== null && qtyHeld > 0n && close < worst * (1 - UNIT_STOP)) {
       const q = sellQtyFor(1);
       if (q > 0n && sellValueOk(q)) {
